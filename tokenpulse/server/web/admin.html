@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0e12">
+<title>TokenPulse Console</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin">
+  <header class="admin-head">
+    <div class="logo">Token<span class="logo-accent">Pulse</span> <span class="console-tag">CONSOLE</span></div>
+    <div class="admin-head-right">
+      <span class="linkdot" id="linkdot" title="daemon link"></span>
+      <a class="a-btn ghost" href="/">PANEL</a>
+    </div>
+  </header>
+
+  <div class="admin-note" id="authNote" hidden>
+    API token required. <button class="a-btn small" id="tokenBtn" type="button">SET TOKEN</button>
+  </div>
+
+  <main class="admin-grid">
+
+    <section class="card">
+      <h2>Panel</h2>
+      <div class="field"><label for="s-title">Title</label>
+        <input id="s-title" data-path="ui.title" type="text" maxlength="40"></div>
+      <div class="field"><label for="s-currency">Currency</label>
+        <input id="s-currency" data-path="ui.currency" type="text" maxlength="8"></div>
+      <div class="field"><label for="s-poll">Poll every (sec)</label>
+        <input id="s-poll" data-path="ui.poll_sec" type="number" min="2" max="120"></div>
+      <div class="field"><label for="s-rotate">Rotate every (sec)</label>
+        <input id="s-rotate" data-path="ui.rotate_sec" type="number" min="5" max="600"></div>
+      <div class="field check"><label for="s-rotate-on">Auto-rotate pages</label>
+        <input id="s-rotate-on" data-path="ui.rotate_enabled" type="checkbox"></div>
+    </section>
+
+    <section class="card">
+      <h2>Alerts</h2>
+      <div class="field"><label for="s-warn">Quota warn at (%)</label>
+        <input id="s-warn" data-path="alerts.quota_warn_pct" type="number" min="1" max="100"></div>
+      <div class="field"><label for="s-crit">Quota critical at (%)</label>
+        <input id="s-crit" data-path="alerts.quota_critical_pct" type="number" min="1" max="100"></div>
+      <div class="field"><label for="s-spendwarn">Daily spend warn ($, 0 = off)</label>
+        <input id="s-spendwarn" data-path="alerts.spend_daily_warn" type="number" min="0" step="1"></div>
+      <div class="field"><label for="s-stale">Serve cached data at most (sec)</label>
+        <input id="s-stale" data-path="alerts.stale_after_sec" type="number" min="60" max="86400"></div>
+      <div class="field"><label for="s-pushstale">Push data stale after (sec)</label>
+        <input id="s-pushstale" data-path="ingest.stale_after_sec" type="number" min="30" max="86400"></div>
+    </section>
+
+    <section class="card">
+      <h2>Display</h2>
+      <div class="field"><label for="s-bright">Brightness</label>
+        <div class="inline">
+          <input class="slider" id="s-bright" type="range" min="5" max="100" step="5" value="100">
+          <span id="brightVal" class="mono"></span>
+        </div></div>
+      <div class="field"><label for="s-offstart">Screen off from (HH:MM, empty = never)</label>
+        <input id="s-offstart" data-path="ui.screen_off_start" type="text" placeholder="23:00" pattern="([01]?\d|2[0-3]):[0-5]\d"></div>
+      <div class="field"><label for="s-offend">Screen on again at (HH:MM)</label>
+        <input id="s-offend" data-path="ui.screen_off_end" type="text" placeholder="06:30" pattern="([01]?\d|2[0-3]):[0-5]\d"></div>
+      <p class="hint">Both fields set = the panel blanks nightly. The slider applies immediately; everything else needs SAVE.</p>
+    </section>
+
+    <section class="card wide">
+      <h2>Providers</h2>
+      <div id="providers" class="prov-list"></div>
+      <p class="hint">Enable, disable, and poll interval persist to the overrides file and take effect on the next daemon restart.</p>
+    </section>
+
+    <section class="card wide">
+      <h2>System</h2>
+      <div class="sysline mono" id="sysline"></div>
+      <div class="btnrow">
+        <button class="a-btn" id="saveBtn" type="button">SAVE CHANGES</button>
+        <button class="a-btn ghost" id="reloadBtn" type="button">DISCARD</button>
+        <button class="a-btn warn" id="restartBtn" type="button">RESTART DAEMON</button>
+        <button class="a-btn ghost" id="refreshBtn" type="button">POLL PROVIDERS NOW</button>
+      </div>
+      <p class="hint" id="restartHint" hidden>Pending changes need a restart to apply.</p>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

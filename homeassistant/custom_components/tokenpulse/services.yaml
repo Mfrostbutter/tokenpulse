@@ -1,0 +1,13 @@
+refresh:
+  name: Refresh
+  description: >-
+    Ask the TokenPulse daemon to poll its providers now instead of waiting for
+    the next scheduled interval, then re-read the result.
+  fields:
+    provider:
+      name: Provider
+      description: Provider id to refresh. Omit to refresh every provider.
+      required: false
+      example: openai
+      selector:
+        text:

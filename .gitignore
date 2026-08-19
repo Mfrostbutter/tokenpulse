@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.tmp-*/
+*.db
+*.db-shm
+*.db-wal
+overrides.json
+secrets.env
+.trash-staging/

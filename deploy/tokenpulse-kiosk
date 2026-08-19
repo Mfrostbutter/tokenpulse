@@ -1,0 +1,48 @@
+#!/bin/bash
+# Launch the TokenPulse panel fullscreen on the DSI touch display.
+# cage owns DRM; chromium draws the UI. No desktop, no window manager.
+set -u
+
+URL="${TOKENPULSE_URL:-http://127.0.0.1:8770/}"
+PROFILE="${TOKENPULSE_KIOSK_PROFILE:-$HOME/.local/share/tokenpulse-kiosk}"
+
+mkdir -p "$PROFILE"
+
+# Chromium refuses to start if the last session looked like a crash, and a
+# power-cut panel always looks like one. Clear the flags every boot.
+PREFS="$PROFILE/Default/Preferences"
+if [ -f "$PREFS" ]; then
+  sed -i 's/"exit_type":"[^"]*"/"exit_type":"Normal"/; s/"exited_cleanly":false/"exited_cleanly":true/' "$PREFS" 2>/dev/null || true
+fi
+
+# Wait for the daemon so the panel never opens on a connection error.
+for _ in $(seq 1 60); do
+  if curl -fsS --max-time 2 "${URL%/}/healthz" >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+
+exec /usr/bin/cage -d -- /usr/bin/chromium \
+  --kiosk \
+  --app="$URL" \
+  --user-data-dir="$PROFILE" \
+  --window-size=800,480 \
+  --window-position=0,0 \
+  --start-fullscreen \
+  --touch-events=enabled \
+  --enable-features=OverlayScrollbar \
+  --disable-features=Translate,TranslateUI,AutofillServerCommunication \
+  --noerrdialogs \
+  --disable-infobars \
+  --no-first-run \
+  --fast \
+  --fast-start \
+  --disable-session-crashed-bubble \
+  --disable-pinch \
+  --overscroll-history-navigation=0 \
+  --disable-translate \
+  --disable-background-networking \
+  --disable-component-update \
+  --check-for-update-interval=31536000 \
+  --password-store=basic \
+  --autoplay-policy=no-user-gesture-required \
+  --hide-scrollbars

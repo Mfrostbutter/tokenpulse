@@ -1,0 +1,197 @@
+# TokenPulse configuration.
+# Copy to /etc/tokenpulse/config.toml and edit. Every key shown here is the
+# default unless noted, so you can delete anything you are not changing.
+#
+# Secrets are NEVER written in this file. Providers name a secret; the daemon
+# resolves that name from the environment, then /etc/tokenpulse/secrets.env,
+# then Infisical if enabled.
+
+[server]
+host = "0.0.0.0"          # the panel and the LAN both read from here
+port = 8770
+serve_ui = true
+cors_origins = []          # e.g. ["http://homeassistant.local:8123"]
+# Names a secret. When it resolves, write endpoints (refresh, backlight, and
+# the /admin console API) require it as a bearer token from any non-loopback
+# client. The panel itself talks over loopback and is always allowed. Leave
+# the secret unset to keep writes open (LAN-trust).
+api_token_secret = "API_TOKEN"
+
+[store]
+path = "/var/lib/tokenpulse/history.db"
+retention_days = 400
+bucket_sec = 900           # one history point per provider per 15 min
+
+[secrets]
+file = "/etc/tokenpulse/secrets.env"
+env_prefix = "TOKENPULSE_"
+
+# Optional: pull secrets from Infisical instead of the file.
+#
+# With client_id_secret / client_secret_secret set, the daemon authenticates as
+# a universal-auth machine identity over the HTTP API. That is the mode to use
+# for a service: there is no ambient CLI login for systemd to inherit. Those two
+# names must resolve from the environment or secrets.env, never from Infisical.
+#
+# Leave them empty to fall back to the `infisical` CLI and whatever login the
+# invoking user already has, which is handy on a developer machine.
+[secrets.infisical]
+enabled = false
+# Reach Infisical on whatever address the daemon's host can actually use. A host
+# that only talks to it over a VPN overlay must use the overlay address; the LAN
+# IP will hang if the server firewalls inbound to an allowlist.
+api_url = ""                 # e.g. "https://infisical.example.com"
+project_id = ""              # the project UUID, not its name
+env = "prod"
+path = "/"
+client_id_secret = "INFISICAL_CLIENT_ID"
+client_secret_secret = "INFISICAL_CLIENT_SECRET"
+
+# Push endpoint for workstation forwarders (Claude Code / Codex plan usage).
+[ingest]
+enabled = true
+token_secret = "INGEST_TOKEN"   # name of the shared secret, not the value
+max_body_bytes = 262144
+# A push provider whose forwarder goes quiet reads as STALE after this many
+# seconds, instead of showing its last numbers as fresh forever.
+stale_after_sec = 180
+
+# Publish every metric to Home Assistant over MQTT discovery.
+[mqtt]
+enabled = false
+host = "127.0.0.1"
+port = 1883
+username_secret = ""
+password_secret = ""
+discovery_prefix = "homeassistant"
+base_topic = "tokenpulse"
+publish_interval_sec = 60
+
+[ui]
+title = "TokenPulse"
+rotate_sec = 24            # seconds per page when auto-rotating
+rotate_enabled = true
+# Nightly panel blanking: inside the window the backlight is 0. Both must be
+# set (HH:MM); empty disables. Crossing midnight works ("23:00" .. "06:30").
+screen_off_start = ""
+screen_off_end = ""
+poll_sec = 5
+currency = "USD"
+# Official Raspberry Pi Touch Display. Confirm the node with:
+#   ls /sys/class/backlight/
+backlight_path = "/sys/class/backlight/10-0045/brightness"
+backlight_max = 255
+
+[alerts]
+quota_warn_pct = 75.0
+quota_critical_pct = 90.0
+spend_daily_warn = 0.0     # warn when today's total crosses this many dollars; 0 = off
+stale_after_sec = 900      # a cached reading older than this is dropped, not shown
+
+[plugins]
+dir = "/etc/tokenpulse/plugins"   # drop a .py here to add a provider
+
+[logging]
+level = "INFO"
+
+
+# ---------------------------------------------------------------------------
+# Providers
+#
+# Each block is one tracked source. `type` picks the plugin, `id` is the stable
+# key used in the API, history, and MQTT topics. Run `tokenpulse list-providers`
+# to see every installed type.
+# ---------------------------------------------------------------------------
+
+# Anthropic organization spend. Needs an ADMIN key (sk-ant-admin...), not a
+# normal API key. Console > Settings > Admin keys.
+[[providers]]
+id = "anthropic"
+type = "anthropic_admin"
+display_name = "Anthropic"
+interval_sec = 900
+[providers.options]
+secret_name = "ANTHROPIC_ADMIN_KEY"
+include_tokens = true
+monthly_budget = 0.0       # > 0 renders a budget gauge on the QUOTA page
+
+# OpenAI organization spend. Needs an ADMIN key (sk-admin-...).
+# Settings > Organization > Admin keys.
+[[providers]]
+id = "openai"
+type = "openai_admin"
+display_name = "OpenAI"
+interval_sec = 900
+[providers.options]
+secret_name = "OPENAI_ADMIN_KEY"
+include_tokens = true
+monthly_budget = 0.0
+
+# OpenRouter. A normal inference key is enough; it already reports daily,
+# weekly and monthly spend. A management key additionally exposes the credit
+# balance.
+[[providers]]
+id = "openrouter"
+type = "openrouter"
+display_name = "OpenRouter"
+interval_sec = 300
+[providers.options]
+secret_name = "OPENROUTER_API_KEY"
+# A management key unlocks account-wide figures across every API key:
+# /credits for the balance, /activity for 30 day spend, requests and tokens.
+# Tried by default under these names, so setting this is only for a custom name.
+# management_secret_name = ["OPENROUTER_MANAGEMENT_KEY", "OPEN_ROUTER_MGMT_KEY"]
+#
+# Account figures land as counters prefixed account_ and never overwrite the
+# key-scoped spend rows. /activity covers the last 30 COMPLETED UTC days, so it
+# excludes today; meta.activityThrough carries the last day it covers.
+include_byok = false
+
+# Claude Code plan usage pushed from a workstation by the forwarder.
+# See forwarder/README.md.
+[[providers]]
+id = "claude-code"
+type = "push"
+display_name = "Claude Code"
+accent = "#d97757"
+
+# ---------------------------------------------------------------------------
+# Any other provider with a usage or cost endpoint plugs in through http_json:
+# describe where the numbers live with dotted paths, no code required.
+# ---------------------------------------------------------------------------
+
+# ElevenLabs character quota.
+# [[providers]]
+# id = "elevenlabs"
+# type = "http_json"
+# display_name = "ElevenLabs"
+# accent = "#e2e8f0"
+# [providers.options]
+# url = "https://api.elevenlabs.io/v1/user/subscription"
+# secret_name = "ELEVENLABS_API_KEY"
+# auth = "header"
+# auth_header = "xi-api-key"
+# [[providers.options.quotas]]
+# scope = "monthly"
+# label = "CHARACTERS"
+# used_path = "character_count"
+# limit_path = "character_limit"
+# unit = "requests"
+# resets_at_path = "next_character_count_reset_unix"
+
+# DeepSeek account balance.
+# [[providers]]
+# id = "deepseek"
+# type = "http_json"
+# display_name = "DeepSeek"
+# accent = "#4d6bfe"
+# [providers.options]
+# url = "https://api.deepseek.com/user/balance"
+# secret_name = "DEEPSEEK_API_KEY"
+# auth = "bearer"
+# root_path = "balance_infos.0"
+# [[providers.options.counters]]
+# key = "balance"
+# path = "total_balance"
+# unit = "credits"
+# window = "total"

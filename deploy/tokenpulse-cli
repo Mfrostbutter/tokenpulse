@@ -1,0 +1,5 @@
+#!/bin/sh
+# CLI wrapper so `tokenpulse check` works from any directory, with the
+# installed package and the system config already on the path.
+exec env PYTHONPATH=/opt/tokenpulse python3 -m tokenpulse \
+  --config "${TOKENPULSE_CONFIG:-/etc/tokenpulse/config.toml}" "$@"

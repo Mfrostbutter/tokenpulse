@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=800, height=480, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0e12">
+<title>TokenPulse</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<div id="app" class="app">
+
+  <header class="bar" id="topbar">
+    <div class="logo" id="title">Token<span class="logo-accent">Pulse</span></div>
+    <div class="dots" id="dots" role="tablist" aria-label="Pages"></div>
+    <div class="bar-right">
+      <button class="chip alert-chip" id="alertChip" type="button" hidden aria-live="polite"></button>
+      <span class="clock" id="clock">--:--</span>
+      <span class="linkdot" id="linkdot" title="daemon link"></span>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- PULSE -->
+    <section class="page" data-page="pulse" aria-label="Pulse">
+      <div class="pulse-grid">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="gauge-track" cx="100" cy="100" r="84"></circle>
+            <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="84"></circle>
+          </svg>
+          <div class="gauge-face">
+            <div class="gauge-pct" id="gaugePct">--</div>
+            <div class="gauge-label" id="gaugeLabel">NO QUOTA DATA</div>
+            <div class="gauge-reset" id="gaugeReset"></div>
+          </div>
+        </div>
+        <div class="pulse-side">
+          <div class="stat big">
+            <div class="stat-label">SPEND TODAY</div>
+            <div class="stat-value" id="spendToday">--</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">MONTH TO DATE</div>
+            <div class="stat-value" id="spendMtd">--</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat small">
+              <div class="stat-label">BURN / HR</div>
+              <div class="stat-value" id="burnRate">--</div>
+            </div>
+            <div class="stat small">
+              <div class="stat-label">SOURCES</div>
+              <div class="stat-value" id="sourceCount">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUOTA -->
+    <section class="page" data-page="quota" aria-label="Quota">
+      <div class="scroll" id="quotaList"></div>
+    </section>
+
+    <!-- SPEND -->
+    <section class="page" data-page="spend" aria-label="Spend">
+      <div class="spend-split">
+        <div class="scroll tiles" id="spendTiles"></div>
+        <div class="trend">
+          <div class="trend-head"><span>30 DAY SPEND</span><span id="trendTotal"></span></div>
+          <svg class="trend-chart" id="trendChart" viewBox="0 0 300 110" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEAT -->
+    <section class="page" data-page="heat" aria-label="Heatmap">
+      <div class="heat-head">
+        <div class="seg" id="heatPicker" role="tablist" aria-label="Heatmap source"></div>
+        <div class="heat-legend"><span>LOW</span><i class="s0"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><span>HIGH</span></div>
+      </div>
+      <div class="heat-body"><svg id="heatGrid" class="heat-grid" viewBox="0 0 756 262" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="heat-foot" id="heatFoot"></div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="page" data-page="sys" aria-label="System">
+      <div class="sys-split">
+        <div class="scroll" id="healthList"></div>
+        <div class="sys-side">
+          <div class="ctl">
+            <div class="ctl-label">BRIGHTNESS <span id="brightVal"></span></div>
+            <input class="slider" id="bright" type="range" min="5" max="100" step="5" value="100">
+          </div>
+          <button class="btn" id="rotateBtn" type="button">AUTO-ROTATE: ON</button>
+          <button class="btn" id="refreshBtn" type="button">REFRESH ALL</button>
+          <div class="host" id="hostFacts"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "domain": "tokenpulse",
+  "name": "TokenPulse",
+  "codeowners": ["@Mfrostbutter"],
+  "config_flow": true,
+  "documentation": "https://github.com/Mfrostbutter/tokenpulse",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Mfrostbutter/tokenpulse/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

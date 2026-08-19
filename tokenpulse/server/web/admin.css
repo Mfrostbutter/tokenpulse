@@ -1,0 +1,173 @@
+/* Console layout. Inherits the palette and controls from styles.css. */
+
+/* styles.css pins html/body to the 800x480 appliance and hides the cursor.
+   Only admin.html loads this file, so plain selectors undo all of it. */
+html, body {
+  width: auto;
+  height: auto;
+  overflow: auto;
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+
+.admin-body {
+  display: block;
+  min-height: 100vh;
+}
+
+.admin {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 24px 60px;
+}
+
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 18px;
+  border-bottom: 1px solid var(--border-dim);
+  margin-bottom: 20px;
+}
+
+.admin-head-right { display: flex; align-items: center; gap: 14px; }
+
+.console-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  margin-left: 8px;
+}
+
+/* display:flex would defeat the hidden attribute's display:none. */
+.admin-note[hidden] { display: none; }
+
+.admin-note {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--warning);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.card.wide { grid-column: 1 / -1; }
+
+.card h2 {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 0 0 14px;
+}
+
+.field { margin-bottom: 12px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.field input[type="text"],
+.field input[type="number"] {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+}
+.field input:focus { border-color: var(--border-bright); }
+.field.check { display: flex; align-items: center; justify-content: space-between; }
+.field.check label { margin: 0; }
+.field.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.field .inline { display: flex; align-items: center; gap: 12px; }
+.field .inline .slider { flex: 1; }
+
+.hint { font-size: 11px; color: var(--text-dim); margin: 10px 0 0; line-height: 1.5; }
+.mono { font-family: var(--font-mono); }
+
+.prov-list { display: flex; flex-direction: column; gap: 8px; }
+.prov-row {
+  display: grid;
+  grid-template-columns: 12px 1fr 110px 110px;
+  gap: 12px;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.prov-name { font-size: 13px; color: var(--text-primary); }
+.prov-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+.prov-interval {
+  background: var(--bg-void);
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 8px;
+  width: 100%;
+}
+
+.a-btn {
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 10px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.a-btn:hover { border-color: var(--accent); }
+.a-btn:disabled { opacity: 0.35; cursor: default; }
+.a-btn.ghost { border-color: var(--border-mid); color: var(--text-secondary); }
+.a-btn.warn { border-color: rgba(248, 113, 113, 0.5); color: var(--error); }
+.a-btn.small { padding: 6px 10px; font-size: 11px; }
+
+.btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.sysline { font-size: 11px; color: var(--text-dim); margin-bottom: 14px; word-break: break-all; }
+
+@media (max-width: 720px) {
+  .admin-grid { grid-template-columns: 1fr; }
+  .prov-row { grid-template-columns: 12px 1fr 80px 100px; }
+}
+
+/* Health LEDs, unscoped here (the panel scopes them under .hrow). */
+.prov-row .led { width: 10px; height: 10px; border-radius: 50%; background: var(--text-dim); }
+.prov-row .led.ok { background: var(--success); box-shadow: 0 0 8px rgba(52, 211, 153, 0.4); }
+.prov-row .led.stale { background: var(--warning); box-shadow: 0 0 8px rgba(245, 158, 11, 0.4); }
+.prov-row .led.error { background: var(--error); box-shadow: 0 0 8px rgba(248, 113, 113, 0.4); }
+
+/* The panel's toast anchors above its tab bar; the console has neither. */
+.admin-body .toast { position: fixed; bottom: 24px; }

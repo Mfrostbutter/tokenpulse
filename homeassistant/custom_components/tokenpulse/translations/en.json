@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to TokenPulse",
+        "description": "Enter the address of the machine running the TokenPulse daemon.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Token (only if the daemon requires one)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the TokenPulse daemon at that address.",
+      "invalid_response": "Something answered, but it is not a TokenPulse daemon."
+    },
+    "abort": {
+      "already_configured": "That TokenPulse daemon is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TokenPulse options",
+        "data": { "scan_interval": "Poll interval (seconds)" }
+      }
+    }
+  }
+}
