@@ -9,9 +9,8 @@ a Raspberry Pi touchscreen into an appliance, and the same daemon feeds Home
 Assistant and any browser on your network. No cloud, no accounts, no third-party
 services, zero Python dependencies.
 
-Inspired by [vibepulse](https://github.com/Mfrostbutter/vibepulse), which does
-the same job on an ESP32 panel. TokenPulse takes its honest-data contract and
-rebuilds the rest around a plugin system, a real database, and a touchscreen.
+Loosely inspired by [vibepulse](https://github.com/Mfrostbutter/vibepulse),
+an ESP32 panel in the same spirit; TokenPulse is its own build, from scratch.
 
 ![Pulse page](docs/panel-pulse.png)
 
@@ -240,7 +239,7 @@ need a restart say so, and the console has the restart button.
 
 ## The honesty contract
 
-Borrowed from vibepulse and enforced in the data model, not the UI:
+Enforced in the data model, not the UI:
 
 - A value the daemon could not read is `null` and renders `--`. Never `0`.
   Zero is a claim.
