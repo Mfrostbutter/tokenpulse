@@ -29,8 +29,10 @@ if (-not (Test-Path $cache) -and -not $env:TOKENPULSE_INGEST_TOKEN) {
     throw "no token cache at $cache. Run: .\forwarder\run-forwarder.ps1 -SaveToken"
 }
 
-$action = New-ScheduledTaskAction -Execute "powershell.exe" `
-    -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$script`" -Url `"$Url`""
+# conhost --headless: Windows Terminal ignores -WindowStyle Hidden and would
+# otherwise pop a visible tab for the long-running forwarder.
+$action = New-ScheduledTaskAction -Execute "conhost.exe" `
+    -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$script`" -Url `"$Url`""
 
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 
