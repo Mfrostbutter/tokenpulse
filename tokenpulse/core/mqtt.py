@@ -93,7 +93,8 @@ class MqttClient:
             except OSError:
                 self.close()
                 self._connect()
-        assert self._sock is not None
+        if self._sock is None:
+            raise ConnectionError("mqtt socket unavailable after connect")
         return self._sock
 
     def publish(self, topic: str, payload: str, retain: bool = False) -> bool:

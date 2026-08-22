@@ -24,6 +24,8 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, Optional
 
+from tokenpulse.core.http import require_http_url
+
 LOG = logging.getLogger("tokenpulse.secrets")
 
 _INFISICAL_TIMEOUT = 25
@@ -146,7 +148,7 @@ class SecretResolver:
                  token: Optional[str] = None):
         """Returns (http_status, body). Status is None when the call never
         reached the server, so callers can tell auth failure from no answer."""
-        url = self._api_root() + path
+        url = require_http_url(self._api_root(), "infisical api_url") + path
         body = json.dumps(payload).encode("utf-8") if payload is not None else None
         request = urllib.request.Request(url, data=body,
                                          method="POST" if body else "GET")

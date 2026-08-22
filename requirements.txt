@@ -1,0 +1,2 @@
+# TokenPulse runs on the Python standard library only.
+# Kept so dependency scanners see an explicit, empty manifest.

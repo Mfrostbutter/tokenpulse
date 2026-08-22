@@ -34,6 +34,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 try:
+    from tokenpulse.core.http import require_http_url
     from tokenpulse.providers.base import ProviderContext
     from tokenpulse.providers.claude_code_local import ClaudeCodeLocalProvider
 except ImportError as exc:  # pragma: no cover - operator-facing message
@@ -224,8 +225,9 @@ def to_payload(snapshot, provider_id: str, display_name: str, accent: str,
 
 def push(url: str, token: str, payload: dict, timeout: float = 15.0) -> bool:
     body = json.dumps(payload).encode("utf-8")
+    base = require_http_url(url.rstrip("/"), "--url")
     request = urllib.request.Request(
-        url.rstrip("/") + "/api/v1/ingest", data=body, method="POST")
+        base + "/api/v1/ingest", data=body, method="POST")
     request.add_header("Content-Type", "application/json")
     request.add_header("Authorization", "Bearer {0}".format(token))
     try:

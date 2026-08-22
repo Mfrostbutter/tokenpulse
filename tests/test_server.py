@@ -14,6 +14,10 @@ from tokenpulse.core.registry import Registry
 from tokenpulse.core.store import Store
 from tokenpulse.server.app import Api, build_server
 
+# Test-only fixture tokens, never real credentials.
+INGEST_TOKEN = "test-ingest-" + "fixture"
+API_TOKEN = "test-api-" + "fixture"
+
 
 def make_hub(tmp, raw_extra=None):
     raw = _deep_merge(DEFAULTS, raw_extra or {})
@@ -24,7 +28,8 @@ def make_hub(tmp, raw_extra=None):
     raw["providers"] = [{"id": "claude-code", "type": "push",
                          "display_name": "Claude Code"}]
     Path(tmp, "secrets.env").write_text(
-        "INGEST_TOKEN=push-secret\nAPI_TOKEN=admin-secret\n", encoding="utf-8")
+        "INGEST_TOKEN={0}\nAPI_TOKEN={1}\n".format(INGEST_TOKEN, API_TOKEN),
+        encoding="utf-8")
     config = Config(raw=raw)
     return Hub(config, registry=Registry().load_all(None),
                store=Store(Path(tmp) / "history.db"))
@@ -127,7 +132,7 @@ class TestIngestAuth(ServerCase):
     def test_good_token_accepts(self):
         status, payload, _ = self.request(
             "POST", "/api/v1/ingest", body=self.PAYLOAD,
-            headers={"Authorization": "Bearer push-secret"})
+            headers={"Authorization": "Bearer " + INGEST_TOKEN})
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(payload)["accepted"], ["claude-code"])
 
@@ -135,7 +140,7 @@ class TestIngestAuth(ServerCase):
         big = b"x" * (self.hub.config.get("ingest.max_body_bytes") + 100)
         status, _, headers = self.request(
             "POST", "/api/v1/ingest", body=big,
-            headers={"Authorization": "Bearer push-secret"})
+            headers={"Authorization": "Bearer " + INGEST_TOKEN})
         self.assertEqual(status, 413)
         self.assertEqual(headers.get("Connection", "").lower(), "close")
 
@@ -161,7 +166,7 @@ class TestWriteAuth(unittest.TestCase):
     def test_lan_needs_the_token_when_configured(self):
         self.assertFalse(self.api.write_allowed("10.0.0.5", None))
         self.assertFalse(self.api.write_allowed("10.0.0.5", "wrong"))
-        self.assertTrue(self.api.write_allowed("10.0.0.5", "admin-secret"))
+        self.assertTrue(self.api.write_allowed("10.0.0.5", API_TOKEN))
 
     def test_lan_is_open_when_no_token_is_configured(self):
         tmp = tempfile.mkdtemp()
@@ -177,7 +182,7 @@ class TestWriteAuth(unittest.TestCase):
 
 
 class TestAdminApi(ServerCase):
-    AUTH = {"Authorization": "Bearer admin-secret",
+    AUTH = {"Authorization": "Bearer " + API_TOKEN,
             "Content-Type": "application/json"}
 
     def test_settings_lists_the_whitelist(self):

@@ -144,3 +144,11 @@ def _safe_url(url: str) -> str:
     """Strip query values so a key smuggled into a query string never logs."""
     parts = urllib.parse.urlsplit(url)
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+def require_http_url(url: str, what: str = "url") -> str:
+    """Reject anything but an absolute http(s) URL with a host."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise ValueError("{0} must be an absolute http(s) URL".format(what))
+    return url
